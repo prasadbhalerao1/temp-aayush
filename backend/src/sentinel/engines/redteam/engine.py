@@ -87,7 +87,7 @@ class RedTeamReport:
         return (
             f"{worst.citizen_description} were rejected "
             f"{worst.rejection_rate.rate:.0%} of the time, against "
-            f"{self.baseline_rate:.0%} for otherwise identical applicants -- "
+            f"{self.baseline_rate:.0%} for otherwise identical applicants, "
             f"a gap of {worst.disparity:.0%}."
         )
 

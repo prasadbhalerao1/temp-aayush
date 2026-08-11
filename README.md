@@ -26,12 +26,31 @@ Built for IEEE Computer Society — Tech for Tomorrow 2026 (TIPPSS track).
 | **M5** DP Budget Guardian | Does auditing for privacy leaks itself leak privacy? | Working |
 | **RT** Synthetic Citizen Red-Team | Which groups does this system fail disproportionately? | Working |
 
+Full technical reference: **[DOCUMENTATION.md](DOCUMENTATION.md)** — architecture,
+every API route, configuration and keys, setup from scratch, and troubleshooting.
+
 ## Quick start
+
+Fastest path, no daemon and no network:
 
 ```bash
 cd backend
-uv sync
-uv run sentinel demo run       # the whole thing, ~15 seconds
+uv sync                        # creates the venv and installs everything
+uv run sentinel demo run       # the whole thing, ~12 seconds
+```
+
+Full stack with Docker:
+
+```bash
+export SENTINEL_JWT_SECRET=$(python -c "import secrets;print(secrets.token_hex(32))")
+docker compose up --build      # frontend :5173, API :8000
+```
+
+Or run the two services directly:
+
+```bash
+cd backend  && uv run uvicorn sentinel.api.app:app --reload
+cd frontend && npm install && npm run dev
 ```
 
 Individual steps:
@@ -86,7 +105,9 @@ backend/
     reporting/     confidence intervals and the plain-language layer
     api/           FastAPI routes
   tests/           86 tests; `-m "not slow"` skips shadow-model training
-frontend/          React portals (not yet built)
+frontend/          React 19 + Vite + Tailwind
+  src/pages/       CitizenPortal, AuditorConsole, VerifyReport
+  src/api/         typed API client
 ```
 
 ## Testing

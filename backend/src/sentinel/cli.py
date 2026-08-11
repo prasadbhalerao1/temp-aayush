@@ -14,6 +14,7 @@ from typing import Annotated
 
 import numpy as np
 import typer
+from sqlalchemy import text
 from rich.console import Console
 from rich.panel import Panel
 from rich.table import Table
@@ -576,8 +577,37 @@ def demo_reset() -> None:
     """Delete the ledger and budget so the demo can be re-run."""
     settings = get_settings()
     database = settings.var_dir / "sentinel.db"
-    if database.exists():
+
+    if not database.exists():
+        console.print("[green]Ledger already clear.[/green]")
+        return
+
+    try:
         database.unlink()
+    except PermissionError:
+        # Windows holds an exclusive lock while another process has the SQLite
+        # file open -- typically a uvicorn instance left running. Falling back
+        # to emptying the tables keeps the demo re-runnable instead of failing
+        # with a stack trace in front of an audience.
+        try:
+            with _session() as session:
+                session.execute(text("DELETE FROM audit_reports"))
+                session.execute(text("DELETE FROM privacy_budget"))
+                session.execute(text("DELETE FROM audit_quota"))
+                session.commit()
+            console.print(
+                "[green]Ledger cleared.[/green] "
+                "[dim](file is open elsewhere, so its tables were emptied "
+                "instead of deleting it)[/dim]"
+            )
+            return
+        except Exception:  # noqa: BLE001 - last resort, report and continue
+            console.print(
+                "[yellow]Could not reset the ledger: the database file is in "
+                "use. Stop any running API server and try again.[/yellow]"
+            )
+            raise typer.Exit(1) from None
+
     console.print("[green]Ledger reset.[/green]")
 
 

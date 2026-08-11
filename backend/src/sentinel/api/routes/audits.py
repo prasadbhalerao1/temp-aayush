@@ -158,6 +158,47 @@ def audit_explainability(
     }
 
 
+class FairnessRequest(BaseModel):
+    per_cohort: int = Field(default=500, ge=50, le=2000)
+
+
+@router.post("/fairness", summary="Stress-test the system against edge-case citizens")
+def audit_fairness(
+    request: FairnessRequest, identity: AuthDep, session: SessionDep
+) -> dict[str, Any]:
+    """Run the Synthetic Citizen Red-Team against the demo target."""
+    from sentinel.engines.redteam import TAXONOMY, RedTeamEngine
+
+    # Baseline pass plus one cohort per documented edge case.
+    planned = 800 + request.per_cohort * len(TAXONOMY)
+    enforce_budget(identity, session, DEMO_TARGET_ID, planned)
+
+    target, _ = load_demo_target()
+    baseline = generate_welfare_dataset(
+        n_train=10, n_test=800, n_canaries=0, seed=771001
+    ).x_test
+
+    report = RedTeamEngine().audit(
+        target, baseline, target_id=DEMO_TARGET_ID, per_cohort=request.per_cohort
+    )
+
+    body = report.to_dict()
+    sealed = seal_report(
+        session, body, audit_type="fairness_red_team", target_id=DEMO_TARGET_ID
+    )
+    BudgetGuardian(session).record_spend(DEMO_TARGET_ID, report.queries_used)
+    record_audit(session, identity.subject, report.queries_used)
+
+    return {
+        "report": body,
+        "sealed": {
+            "sequence": sealed.sequence,
+            "report_hash": sealed.report_hash,
+            "signature": sealed.signature,
+        },
+    }
+
+
 @router.get("/budget", summary="Privacy budget status for the demo target")
 def budget_status(identity: AuthDep, session: SessionDep) -> dict[str, Any]:
     """Cumulative privacy loss (M5), with the naive comparison."""
