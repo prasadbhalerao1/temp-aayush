@@ -22,7 +22,6 @@ configuration, and setup.
 9. [Request lifecycle](#9-request-lifecycle)
 10. [Correctness constraints](#10-correctness-constraints)
 11. [Deviations from the specification](#11-deviations-from-the-specification)
-12. [Troubleshooting](#12-troubleshooting)
 
 ---
 
@@ -702,41 +701,6 @@ standard practical simplification.
 **"Court-admissible-style" keeps its hedge.** A signature proves a report was not
 altered after creation. It proves nothing about whether the target was faithfully
 represented at query time.
-
----
-
-## 12. Troubleshooting
-
-**First audit is slow (~11s).** Expected — the target and shadow ensemble are
-training. Cached to `backend/var/artifacts/` afterwards. Pre-warm with
-`uv run sentinel demo run`.
-
-**`429` on a citizen account.** Working as designed: a citizen has 200 queries
-per audit, and a fairness sweep needs ~3,800. Sign in as `certified_auditor`.
-
-**Chain verification fails after manual DB edits.** Also working as designed —
-that is the tamper detection. `uv run sentinel demo reset` to start clean.
-
-**Frontend cannot reach the API.** Check the backend is on port 8000. CORS allows
-only `localhost:5173` / `127.0.0.1:5173`; add your origin in `api/app.py` if
-serving elsewhere.
-
-**Docker reports contain a different signing key.** Expected: a fresh volume
-generates a new keypair. Mount the host keys read-only to use the committed one.
-
-**Port 8000 already in use.**
-
-```bash
-# Windows
-netstat -ano | findstr :8000
-powershell "Stop-Process -Id <PID> -Force"
-# macOS / Linux
-lsof -ti:8000 | xargs kill -9
-```
-
-**Windows Git Bash: `sentinel` commands report exit 1 when redirected to
-`/dev/null`.** An MSYS artifact, not a failure. Redirect to a real file when
-checking exit codes.
 
 ---
 
