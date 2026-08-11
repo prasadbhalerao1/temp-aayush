@@ -18,7 +18,8 @@ from __future__ import annotations
 from dataclasses import dataclass
 
 import numpy as np
-from scipy import stats
+
+from sentinel.reporting.normal import norm_cdf, norm_sf
 
 # Confidences saturate at 1.0, where a linear scale has no resolution left and
 # the distribution is badly non-Gaussian. The logit transform spreads that
@@ -123,15 +124,15 @@ def score_from_nulls(
 
     gap = observed - mean
     z = (gap - calibration.gap_mean) / calibration.gap_std
-    leakage = float(stats.norm.cdf(z))
-    p_value = float(stats.norm.sf(z))
+    leakage = float(norm_cdf(z))
+    p_value = float(norm_sf(z))
 
     # Bootstrap the shadow ensemble to express how much of this score is an
     # artifact of having trained only n_shadows reference models. With 16
     # shadows the interval is visibly wide, which is the honest picture.
     resampled = rng.choice(nulls, size=(n_bootstrap, len(nulls)), replace=True)
     boot_gap = observed - resampled.mean(axis=1)
-    boot_scores = stats.norm.cdf(
+    boot_scores = norm_cdf(
         (boot_gap - calibration.gap_mean) / calibration.gap_std
     )
     ci_low, ci_high = np.percentile(boot_scores, [2.5, 97.5])

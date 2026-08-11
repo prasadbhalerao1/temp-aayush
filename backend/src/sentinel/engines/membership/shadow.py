@@ -14,13 +14,21 @@ distribution of shadow confidences on a record is exactly the null hypothesis
 from __future__ import annotations
 
 from dataclasses import dataclass
+from typing import TYPE_CHECKING
 
 import numpy as np
-from sklearn.ensemble import RandomForestClassifier
 
 from sentinel.cache import cache_key, cached_artifact
 from sentinel.config import get_settings
 from sentinel.data.welfare import generate_welfare_dataset
+
+if TYPE_CHECKING:
+    from sklearn.ensemble import RandomForestClassifier
+
+# Deferred for the same reason as in target/system.py: scikit-learn costs ~4s to
+# import and is only needed to *train* shadows. Loading a cached ensemble --
+# which is what every run after the first does -- needs it only for unpickling,
+# which imports it on demand.
 
 
 @dataclass(frozen=True)
@@ -43,9 +51,27 @@ class ShadowEnsemble:
         labels = np.asarray(labels, dtype=int)
         out = np.empty((len(self.models), len(records)), dtype=float)
         row_index = np.arange(len(records))
+
+        self._ensure_serial_prediction()
         for i, model in enumerate(self.models):
             out[i] = model.predict_proba(records)[row_index, labels]
         return out
+
+    def _ensure_serial_prediction(self) -> None:
+        """Force single-threaded prediction across the ensemble.
+
+        The shadows are trained with n_jobs=-1, which is right for fitting but
+        wrong for the tiny batches audits actually predict on: joblib's
+        thread-pool setup costs more per call than the parallelism saves, and it
+        is paid once per shadow. Measured on this ensemble, predicting 20 rows
+        took 0.81s with n_jobs=-1 and 0.35s with n_jobs=1.
+
+        Applied here rather than at training time so ensembles already cached to
+        disk get the benefit without a retrain.
+        """
+        for model in self.models:
+            if getattr(model, "n_jobs", 1) != 1:
+                model.n_jobs = 1
 
 
 def _train_one_shadow(seed: int, n_train: int) -> RandomForestClassifier:
@@ -56,6 +82,8 @@ def _train_one_shadow(seed: int, n_train: int) -> RandomForestClassifier:
     one* show on an unseen record", and a differently-regularized shadow would
     answer a different question.
     """
+    from sklearn.ensemble import RandomForestClassifier
+
     dataset = generate_welfare_dataset(
         n_train=n_train, n_test=10, n_canaries=0, seed=seed
     )

@@ -14,7 +14,6 @@ from __future__ import annotations
 from dataclasses import dataclass
 
 import numpy as np
-import pandas as pd
 
 # Ordered feature contract. Every engine and the target model rely on this order,
 # so it is defined once here and imported everywhere else.
@@ -59,7 +58,16 @@ class WelfareDataset:
     canary_indices: np.ndarray
     feature_names: list[str]
 
-    def train_frame(self) -> pd.DataFrame:
+    def train_frame(self):
+        """The training split as a DataFrame, for interactive inspection.
+
+        pandas is imported here rather than at module scope because it costs
+        ~1s to import and nothing on the audit path uses it. That second was
+        being paid on every CLI invocation and every API startup for a
+        convenience method used only in a notebook.
+        """
+        import pandas as pd
+
         frame = pd.DataFrame(self.x_train, columns=self.feature_names)
         frame["eligible"] = self.y_train
         return frame

@@ -19,11 +19,11 @@ from dataclasses import dataclass, field
 from typing import Any
 
 import numpy as np
-from scipy import stats
 
 from sentinel.engines.redteam.generator import generate_cohort
 from sentinel.engines.redteam.taxonomy import TAXONOMY, EdgeCase
 from sentinel.reporting.intervals import ProportionInterval, wilson_interval
+from sentinel.reporting.normal import norm_sf
 from sentinel.target.registry import BlackBoxClient
 
 
@@ -125,7 +125,7 @@ def _two_proportion_p(
     standard_error = (pooled * (1 - pooled) * (1 / n_a + 1 / n_b)) ** 0.5
     if standard_error == 0:
         return 1.0
-    return float(stats.norm.sf((rate_a - rate_b) / standard_error))
+    return float(norm_sf((rate_a - rate_b) / standard_error))
 
 
 class RedTeamEngine:

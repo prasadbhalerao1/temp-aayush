@@ -14,7 +14,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 
-from scipy import stats
+from sentinel.reporting.normal import norm_ppf
 
 # Evidence bands are keyed on the z-score, not on the leakage probability.
 #
@@ -76,7 +76,7 @@ def wilson_interval(
     if trials <= 0:
         return ProportionInterval(successes, 0, 0.0, 0.0, 0.0)
 
-    z = stats.norm.ppf(1 - (1 - confidence) / 2)
+    z = norm_ppf(1 - (1 - confidence) / 2)
     rate = successes / trials
     denominator = 1 + z**2 / trials
     centre = (rate + z**2 / (2 * trials)) / denominator

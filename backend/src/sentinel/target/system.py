@@ -20,11 +20,20 @@ training data, because a real auditor could not (PRD §4.1 constraint).
 from __future__ import annotations
 
 from dataclasses import dataclass
+from typing import TYPE_CHECKING
 
 import numpy as np
-from sklearn.ensemble import RandomForestClassifier
 
 from sentinel.data.welfare import FEATURE_LABELS, FEATURE_NAMES, WelfareDataset
+
+if TYPE_CHECKING:
+    from sklearn.ensemble import RandomForestClassifier
+
+# scikit-learn costs ~4s to import and is only needed to *train* a model.
+# Loading a cached target, verifying the ledger, or listing reports needs none
+# of it, so the import is deferred into train_target_system(). Annotations are
+# strings here (`from __future__ import annotations`), so the type reference
+# above costs nothing at runtime.
 
 
 @dataclass(frozen=True)
@@ -156,6 +165,8 @@ def train_target_system(
     against a guess. A production audit target would be less overfit -- and M1's
     scores against it would correctly come out lower.
     """
+    from sklearn.ensemble import RandomForestClassifier
+
     # bootstrap=True matters and is not the obvious choice: with bootstrap=False
     # every tree sees every record, the forest memorizes the whole training set
     # uniformly, and member confidence saturates at 1.0 for canaries and ordinary

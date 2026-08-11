@@ -7,7 +7,7 @@ configuration, and setup.
   whether a deployed system's claims about itself are true, using query access
   only.
 - **What it is not:** a governance dashboard for the system's own operator. The
-  entire design assumes the audited party is *not* cooperating.
+  entire design assumes the audited party is _not_ cooperating.
 
 **Contents**
 
@@ -87,16 +87,16 @@ frontend/src/
 
 ### Technology
 
-| Layer | Choice | Why |
-|---|---|---|
-| API | FastAPI + Uvicorn | Auto-generated OpenAPI docs; native async; Python ML ecosystem |
-| ML | scikit-learn, NumPy, SciPy | The target and shadow models are random forests |
-| Storage | SQLite + SQLAlchemy | Append-only is enforced by the hash chain, not the DB engine |
-| Crypto | `cryptography` (Ed25519, SHA-256) | Standard primitives, no custom crypto |
-| Auth | PyJWT (HS256), scrypt | scrypt via stdlib `hashlib` avoids a passlib dependency |
-| CLI | Typer + Rich | The demo path |
-| Frontend | React 19, Vite 8, Tailwind v4 | SPA, self-hosted fonts, no runtime CDN |
-| Packaging | uv | Lockfile-based, fast, creates the venv itself |
+| Layer     | Choice                            | Why                                                            |
+| --------- | --------------------------------- | -------------------------------------------------------------- |
+| API       | FastAPI + Uvicorn                 | Auto-generated OpenAPI docs; native async; Python ML ecosystem |
+| ML        | scikit-learn, NumPy, SciPy        | The target and shadow models are random forests                |
+| Storage   | SQLite + SQLAlchemy               | Append-only is enforced by the hash chain, not the DB engine   |
+| Crypto    | `cryptography` (Ed25519, SHA-256) | Standard primitives, no custom crypto                          |
+| Auth      | PyJWT (HS256), scrypt             | scrypt via stdlib `hashlib` avoids a passlib dependency        |
+| CLI       | Typer + Rich                      | The demo path                                                  |
+| Frontend  | React 19, Vite 8, Tailwind v4     | SPA, self-hosted fonts, no runtime CDN                         |
+| Packaging | uv                                | Lockfile-based, fast, creates the venv itself                  |
 
 ---
 
@@ -119,7 +119,7 @@ data, no internal state. An engine that reached for model internals would not
 type-check against the interface it is written to.
 
 The test suite carries the same discipline: the dataset (including
-`canary_indices`, the ground truth M1 is scored against) is available to *tests*
+`canary_indices`, the ground truth M1 is scored against) is available to _tests_
 so results can be checked, but is never passed to an engine.
 
 For a real deployment, an HTTP-backed implementation of this protocol audits a
@@ -131,7 +131,7 @@ live public API endpoint. The engines need no changes.
 
 ### M1 — Membership & memorization (`engines/membership/`)
 
-Answers: *did this system memorise this specific person's record?*
+Answers: _did this system memorise this specific person's record?_
 
 Method: **offline one-sided LiRA** (Carlini et al., S&P 2022), with shadow-model
 calibration following Shokri et al. (S&P 2017).
@@ -147,7 +147,7 @@ calibration following Shokri et al. (S&P 2017).
    p-value, and bootstrap interval.
 
 **Global calibration is mandatory and non-obvious.** Scoring against the raw
-shadow null measures *"is the target more confident than my shadows"* — which is
+shadow null measures _"is the target more confident than my shadows"_ — which is
 true of **every** member record, because the target is deliberately more overfit
 than any shadow. Uncalibrated, this flagged **82% of ordinary training records**.
 `GlobalCalibration.from_reference()` first profiles the target-minus-null gap on
@@ -163,7 +163,7 @@ cluster near z = 0, with 91.5% at "no evidence"; detection AUC 0.997.
 
 ### M2 — Explainability consistency (`engines/explainability/`)
 
-Answers: *is the reason given for a rejection the real one?*
+Answers: _is the reason given for a rejection the real one?_
 
 For each rejected applicant, take the system's stated reason, change **only** that
 feature to its most favourable plausible value, resubmit, and check whether the
@@ -179,9 +179,9 @@ Scoped to rejections only: the stand-in system returns one canned reason for eve
 approval, so including approvals would inflate the denominator with untestable
 cases.
 
-Measured: `monthly_income` reliability 0.906 over n=436 — *"about 1 in 11 people
+Measured: `monthly_income` reliability 0.906 over n=436 — _"about 1 in 11 people
 told 'monthly income is why you were rejected' would still have been rejected
-after that was fixed."*
+after that was fixed."_
 
 ### M3 — Tamper-evident ledger (`ledger/`)
 
@@ -218,12 +218,12 @@ dense (catching deletions).
 
 ### M4 — Identity & access gateway (`gateway/`)
 
-| Role | Queries/audit | Audits/day | Max ε |
-|---|---|---|---|
-| `citizen` | 200 | 3 | 2.0 |
-| `journalist` | 2,000 | 20 | 8.0 |
-| `certified_auditor` | 20,000 | 100 | 30.0 |
-| `gov_self_audit` | 50,000 | 500 | 60.0 |
+| Role                | Queries/audit | Audits/day | Max ε |
+| ------------------- | ------------- | ---------- | ----- |
+| `citizen`           | 200           | 3          | 2.0   |
+| `journalist`        | 2,000         | 20         | 8.0   |
+| `certified_auditor` | 20,000        | 100        | 30.0  |
+| `gov_self_audit`    | 50,000        | 500        | 60.0  |
 
 JWT (HS256) with `sub`/`role`/`exp`/`jti`. The algorithm list is pinned on decode,
 which forecloses the `alg: none` and HS/RS confusion attacks. Rate limiting is a
@@ -237,7 +237,7 @@ reachable only through routers declaring these, and the budget check fires
 
 Tracks cumulative privacy loss per target using a **Rényi DP accountant**.
 
-RDP composes *additively in α-space*; conversion to (ε, δ)-DP happens once at the
+RDP composes _additively in α-space_; conversion to (ε, δ)-DP happens once at the
 end, minimising over α with the tight Balle/Canonne bound. This is materially
 different from summing ε per query: at ~11,800 queries, proper composition reports
 **ε = 15.77** where naive linear summation would claim **998.6** — a 63× overstatement
@@ -245,7 +245,7 @@ that would falsely exhaust every budget and deny legitimate audits.
 
 Noise is applied to **aggregate statistics only** (counts, rates, means). Noising
 a per-record leakage score would destroy the finding it is meant to protect, and
-is incoherent besides — that statistic is *about* one individual by construction.
+is incoherent besides — that statistic is _about_ one individual by construction.
 Per-record protection comes from access control (M4) and the query budget here.
 
 `dp_noise_multiplier = 40.0` is chosen by working backwards from the audit sizes
@@ -268,7 +268,7 @@ Measured: elderly-isolated applicants rejected **83.6% vs 38.8%** baseline; the
 `address_mismatch` control cohort shows **−0.4% (p = 0.55)**, i.e. no disparity —
 evidence the test discriminates rather than flagging everything.
 
-**Disclosure:** on the stand-in target these disparities are *by construction* —
+**Disclosure:** on the stand-in target these disparities are _by construction_ —
 the synthetic eligibility rule rewards Aadhaar seeding and complete documents. This
 demonstrates the method recovers a known planted bias, exactly like the M1 canary.
 It is not the discovery of an unknown one, and the tool says so in its own output.
@@ -283,28 +283,28 @@ Auth: send `Authorization: Bearer <token>`. Obtain one from `POST /auth/login`.
 
 ### Public — no authentication
 
-| Method | Path | Purpose |
-|---|---|---|
-| `GET` | `/health` | Liveness probe |
-| `GET` | `/verify/chain` | Verify the entire ledger |
-| `GET` | `/verify/reports/{sequence}` | Verify one report |
-| `GET` | `/verify/public-key` | Ed25519 key signatures check against |
-| `GET` | `/ledger/root` | Current published Merkle root |
+| Method | Path                         | Purpose                              |
+| ------ | ---------------------------- | ------------------------------------ |
+| `GET`  | `/health`                    | Liveness probe                       |
+| `GET`  | `/verify/chain`              | Verify the entire ledger             |
+| `GET`  | `/verify/reports/{sequence}` | Verify one report                    |
+| `GET`  | `/verify/public-key`         | Ed25519 key signatures check against |
+| `GET`  | `/ledger/root`               | Current published Merkle root        |
 
 `/verify/*` is deliberately open. A tamper-evident ledger whose verification
 requires the operator's permission is not independently verifiable.
 
 ### Authenticated
 
-| Method | Path | Module | Purpose |
-|---|---|---|---|
-| `POST` | `/auth/login` | M4 | Issue a session token |
-| `POST` | `/audits/membership` | M1 | Test memorisation of one record |
-| `POST` | `/audits/explainability` | M2 | Test whether stated reasons hold |
-| `POST` | `/audits/fairness` | RT | Edge-case cohort disparity sweep |
-| `GET` | `/audits/budget` | M5 | Cumulative privacy loss |
-| `GET` | `/ledger/reports` | M3 | List sealed reports |
-| `GET` | `/ledger/reports/{sequence}` | M3 | Fetch one sealed report |
+| Method | Path                         | Module | Purpose                          |
+| ------ | ---------------------------- | ------ | -------------------------------- |
+| `POST` | `/auth/login`                | M4     | Issue a session token            |
+| `POST` | `/audits/membership`         | M1     | Test memorisation of one record  |
+| `POST` | `/audits/explainability`     | M2     | Test whether stated reasons hold |
+| `POST` | `/audits/fairness`           | RT     | Edge-case cohort disparity sweep |
+| `GET`  | `/audits/budget`             | M5     | Cumulative privacy loss          |
+| `GET`  | `/ledger/reports`            | M3     | List sealed reports              |
+| `GET`  | `/ledger/reports/{sequence}` | M3     | Fetch one sealed report          |
 
 ### Examples
 
@@ -315,15 +315,22 @@ curl -X POST localhost:8000/auth/login \
   -H 'Content-Type: application/json' \
   -d '{"subject":"reporter","role":"certified_auditor"}'
 ```
+
 ```json
-{ "access_token": "eyJ…", "token_type": "bearer", "role": "certified_auditor",
-  "queries_per_audit": 20000, "audits_per_day": 100, "max_epsilon": 30.0 }
+{
+    "access_token": "eyJ…",
+    "token_type": "bearer",
+    "role": "certified_auditor",
+    "queries_per_audit": 20000,
+    "audits_per_day": 100,
+    "max_epsilon": 30.0
+}
 ```
 
 Roles: `citizen`, `journalist`, `certified_auditor`, `gov_self_audit`.
 
 > The MVP trusts the claimed role. Production would use email+OTP, with
-> DigiLocker verification for the certified tier. What *is* real is the
+> DigiLocker verification for the certified tier. What _is_ real is the
 > enforcement: whatever role a token carries, its quotas are applied on every
 > request.
 
@@ -337,24 +344,31 @@ curl -X POST localhost:8000/audits/membership \
   -d '{"record":[221305.94,14,28.8,56.42,0,0,8,93.81],
        "label":0,"record_id":"my-record","with_decoys":true}'
 ```
+
 ```json
 {
-  "report": {
-    "audit_type": "membership_inference",
-    "findings": [{
-      "record_id": "my-record",
-      "memorization_z": 7.73,
-      "p_value": 5.4e-15,
-      "leakage_score": 1.0,
-      "leakage_score_ci": [1.0, 1.0],
-      "shadow_models": 16,
-      "verdict": "strong evidence of memorization",
-      "decoy_mean_score": 0.956
-    }],
-    "plain_language": { "what_we_found": "…", "what_it_means": "…",
-                        "what_you_can_do": "…", "how_sure_are_we": "…" }
-  },
-  "sealed": { "sequence": 0, "report_hash": "…", "signature": "…" }
+    "report": {
+        "audit_type": "membership_inference",
+        "findings": [
+            {
+                "record_id": "my-record",
+                "memorization_z": 7.73,
+                "p_value": 5.4e-15,
+                "leakage_score": 1.0,
+                "leakage_score_ci": [1.0, 1.0],
+                "shadow_models": 16,
+                "verdict": "strong evidence of memorization",
+                "decoy_mean_score": 0.956
+            }
+        ],
+        "plain_language": {
+            "what_we_found": "…",
+            "what_it_means": "…",
+            "what_you_can_do": "…",
+            "how_sure_are_we": "…"
+        }
+    },
+    "sealed": { "sequence": 0, "report_hash": "…", "signature": "…" }
 }
 ```
 
@@ -373,11 +387,11 @@ saturates. No finding carries a boolean "leaked" field.
 
 ### Status codes
 
-| Code | Meaning |
-|---|---|
-| `401` | Missing, malformed, expired, or tampered token |
-| `403` | Role not permitted for this action |
-| `422` | Malformed body (e.g. wrong feature count) |
+| Code  | Meaning                                                       |
+| ----- | ------------------------------------------------------------- |
+| `401` | Missing, malformed, expired, or tampered token                |
+| `403` | Role not permitted for this action                            |
+| `422` | Malformed body (e.g. wrong feature count)                     |
 | `429` | Rate limit or privacy budget exceeded — **no probe was sent** |
 
 ---
@@ -398,17 +412,17 @@ privacy practices should not itself phone home.
 All settings live in `backend/src/sentinel/config.py` and are overridable with
 `SENTINEL_`-prefixed environment variables or a `backend/.env` file.
 
-| Variable | Default | Notes |
-|---|---|---|
-| `SENTINEL_JWT_SECRET` | dev placeholder | **Must be overridden in any deployment.** |
-| `SENTINEL_JWT_ALGORITHM` | `HS256` | Pinned on decode |
-| `SENTINEL_JWT_TTL_SECONDS` | `3600` | Session lifetime |
-| `SENTINEL_DATABASE_URL` | `sqlite:///…/var/sentinel.db` | Any SQLAlchemy URL |
-| `SENTINEL_DP_DELTA` | `1e-5` | δ in (ε, δ)-DP; well below 1/n |
-| `SENTINEL_DP_NOISE_MULTIPLIER` | `40.0` | σ for query accounting |
-| `SENTINEL_SHADOW_COUNT` | `16` | Shadow models for M1 |
-| `SENTINEL_SHADOW_TRAIN_SIZE` | `4000` | Records per shadow |
-| `SENTINEL_VAR_DIR` | `backend/var` | Runtime state root |
+| Variable                       | Default                       | Notes                                     |
+| ------------------------------ | ----------------------------- | ----------------------------------------- |
+| `SENTINEL_JWT_SECRET`          | dev placeholder               | **Must be overridden in any deployment.** |
+| `SENTINEL_JWT_ALGORITHM`       | `HS256`                       | Pinned on decode                          |
+| `SENTINEL_JWT_TTL_SECONDS`     | `3600`                        | Session lifetime                          |
+| `SENTINEL_DATABASE_URL`        | `sqlite:///…/var/sentinel.db` | Any SQLAlchemy URL                        |
+| `SENTINEL_DP_DELTA`            | `1e-5`                        | δ in (ε, δ)-DP; well below 1/n            |
+| `SENTINEL_DP_NOISE_MULTIPLIER` | `40.0`                        | σ for query accounting                    |
+| `SENTINEL_SHADOW_COUNT`        | `16`                          | Shadow models for M1                      |
+| `SENTINEL_SHADOW_TRAIN_SIZE`   | `4000`                        | Records per shadow                        |
+| `SENTINEL_VAR_DIR`             | `backend/var`                 | Runtime state root                        |
 
 ### The one secret that matters
 
@@ -430,10 +444,10 @@ Use at least 32 bytes: HS256 with a shorter key weakens the signature (RFC 7518
 
 An Ed25519 keypair is generated on first run into `backend/var/keys/`.
 
-| File | Committed? | Why |
-|---|---|---|
-| `ed25519_private.pem` | **Never** | Signs reports. Compromise means forged findings. |
-| `ed25519_public.pem` | **Yes, deliberately** | Verification requires a key the reader already holds. |
+| File                  | Committed?            | Why                                                   |
+| --------------------- | --------------------- | ----------------------------------------------------- |
+| `ed25519_private.pem` | **Never**             | Signs reports. Compromise means forged findings.      |
+| `ed25519_public.pem`  | **Yes, deliberately** | Verification requires a key the reader already holds. |
 
 Committing the public key is a design decision, not an oversight. If the key were
 only ever served by our own API, a compromised server could hand out a key
@@ -443,7 +457,7 @@ pins the PEM to LF so line-ending conversion cannot corrupt verification materia
 **Never rotate the private key on a live ledger.** Every previously sealed report
 would fail verification, which is indistinguishable from tampering.
 
-Note that a fresh Docker volume mints a *new* keypair, so reports sealed there
+Note that a fresh Docker volume mints a _new_ keypair, so reports sealed there
 verify against that deployment's key rather than the committed one. That is
 correct for a real deployment. To demo against the committed key, mount the host
 keys read-only (see the commented line in `docker-compose.yml`).
@@ -454,12 +468,12 @@ keys read-only (see the commented line in `docker-compose.yml`).
 
 ### Prerequisites
 
-| Tool | Version | Needed for |
-|---|---|---|
-| Python | 3.12+ | Backend |
-| [uv](https://docs.astral.sh/uv/) | 0.11+ | Python packaging |
-| Node.js | 22+ | Frontend |
-| Docker | 24+ | Optional container path |
+| Tool                             | Version | Needed for              |
+| -------------------------------- | ------- | ----------------------- |
+| Python                           | 3.12+   | Backend                 |
+| [uv](https://docs.astral.sh/uv/) | 0.11+   | Python packaging        |
+| Node.js                          | 22+     | Frontend                |
+| Docker                           | 24+     | Optional container path |
 
 Install `uv`:
 
@@ -584,15 +598,15 @@ uv run pytest --cov=sentinel
 Tests marked `slow` train the shadow ensemble on first run and are deselected by
 default. Session-scoped fixtures back onto the disk cache.
 
-| File | Covers |
-|---|---|
-| `test_membership.py` | Canary detection, calibration, trap #1 wording |
-| `test_explainability.py` | Mismatch detection, in-domain probes (trap #4) |
-| `test_ledger_tamper.py` | Chain integrity, splice/delete detection (trap #3) |
-| `test_gateway.py` | 401/403/429, engine never invoked when refused |
-| `test_accountant.py` | Sub-linear composition (trap #2), budget enforcement |
-| `test_redteam.py` | Disparity detection, control cohort stays clean |
-| `test_e2e_demo.py` | The full demo path |
+| File                     | Covers                                               |
+| ------------------------ | ---------------------------------------------------- |
+| `test_membership.py`     | Canary detection, calibration, trap #1 wording       |
+| `test_explainability.py` | Mismatch detection, in-domain probes (trap #4)       |
+| `test_ledger_tamper.py`  | Chain integrity, splice/delete detection (trap #3)   |
+| `test_gateway.py`        | 401/403/429, engine never invoked when refused       |
+| `test_accountant.py`     | Sub-linear composition (trap #2), budget enforcement |
+| `test_redteam.py`        | Disparity detection, control cohort stays clean      |
+| `test_e2e_demo.py`       | The full demo path                                   |
 
 Frontend:
 
@@ -640,23 +654,23 @@ is enforced structurally, with a regression test.
 **1 — Membership results are probabilistic, never absolute.**
 `RecordScore` has no boolean field. Verdicts are evidence bands with bootstrap
 intervals, keyed on z-score rather than a saturating probability. Plain-language
-templates never contain "leaked" or "confirmed". *Tests:*
+templates never contain "leaked" or "confirmed". _Tests:_
 `test_findings_carry_no_boolean_leaked_field`,
 `test_verdict_wording_never_asserts_certainty`.
 
 **2 — Privacy budgets compose properly.**
 RDP composes additively in α-space with an α-minimised conversion. Linear
-ε-summation overstates spend by up to 63× at audit scale. *Test:*
+ε-summation overstates spend by up to 63× at audit scale. _Test:_
 `test_composition_is_sublinear`.
 
 **3 — Chain position is signed, not appended.**
-`previous_hash` and `sequence` are keys of the payload *before* canonical
+`previous_hash` and `sequence` are keys of the payload _before_ canonical
 encoding, so reordering invalidates signatures rather than only breaking linkage.
-*Test:* `test_swapping_two_reports_invalidates_the_signature`.
+_Test:_ `test_swapping_two_reports_invalidates_the_signature`.
 
 **4 — Perturbations stay within realistic ranges.**
 Counterfactuals are clamped to `[p5, p95]` of the auditor's own reference sample;
-no code path can emit an out-of-domain probe. *Test:*
+no code path can emit an out-of-domain probe. _Test:_
 `test_every_counterfactual_stays_within_the_plausible_range`.
 
 ---
@@ -666,7 +680,7 @@ no code path can emit an out-of-domain probe. *Test:*
 Documented rather than hidden — each is a considered choice.
 
 **Opacus and ML Privacy Meter are not dependencies.** Opacus is a PyTorch
-*DP-SGD training* library; nothing here trains with DP. Importing it would pull in
+_DP-SGD training_ library; nothing here trains with DP. Importing it would pull in
 all of PyTorch to reach one accountant class. The RDP accountant is ~60 lines
 implemented directly. ML Privacy Meter is PyTorch/TF-oriented with an unstable
 API; LiRA is ~80 lines. Both remain the methodological references.
@@ -711,6 +725,7 @@ serving elsewhere.
 generates a new keypair. Mount the host keys read-only to use the committed one.
 
 **Port 8000 already in use.**
+
 ```bash
 # Windows
 netstat -ano | findstr :8000
@@ -727,9 +742,9 @@ checking exit codes.
 
 ## References
 
-- Shokri et al., *Membership Inference Attacks Against ML Models*, S&P 2017
-- Carlini et al., *Membership Inference Attacks From First Principles* (LiRA), S&P 2022
-- Mironov, *Rényi Differential Privacy*, CSF 2017
-- Balle et al., *Hypothesis Testing Interpretations and Rényi DP*, AISTATS 2020
+- Shokri et al., _Membership Inference Attacks Against ML Models_, S&P 2017
+- Carlini et al., _Membership Inference Attacks From First Principles_ (LiRA), S&P 2022
+- Mironov, _Rényi Differential Privacy_, CSF 2017
+- Balle et al., _Hypothesis Testing Interpretations and Rényi DP_, AISTATS 2020
 - IEEE/UL 2933-2024 (TIPPSS); IEEE 7003-2024; NIST AI RMF 1.0
 - India's DPDP Act, 2023
