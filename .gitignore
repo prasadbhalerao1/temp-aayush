@@ -1,0 +1,24 @@
+# Python-generated files
+__pycache__/
+*.py[oc]
+build/
+dist/
+wheels/
+*.egg-info
+
+# Virtual environments
+.venv
+
+# Runtime state: SQLite ledger, cached models, generated reports.
+backend/var/
+
+# The Ed25519 PUBLIC key is committed on purpose: independent verification of a
+# signed audit report requires it, and a verifier must not have to trust our
+# server to hand it over. The private key must never be committed.
+!backend/var/keys/
+!backend/var/keys/ed25519_public.pem
+backend/var/keys/*private*
+
+# Frontend
+node_modules/
+frontend/dist/
